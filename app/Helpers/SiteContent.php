@@ -27,6 +27,7 @@ class SiteContent
             'vote'             => 'Vote',
             'point'            => 'Judge Grading',
             'ambassador-point' => 'Ambassador Grading',
+            'character-point'  => 'Character Grading',
             'grading-setting'  => 'Grading',
             'coin'             => 'Coins',
             'expense'          => 'Expense',
@@ -41,7 +42,7 @@ class SiteContent
         ];
     }
 
-    /** Saved side-menu order (known keys only, missing ones appended). */
+    /** Saved side-menu order (known keys only; missing ones inserted in default position). */
     public static function menuOrder()
     {
         $keys = array_keys(self::menuKeys());
@@ -50,10 +51,29 @@ class SiteContent
             $saved = [];
         }
         $order = array_values(array_intersect($saved, $keys));
-        foreach ($keys as $k) {
-            if (!in_array($k, $order, true)) {
-                $order[] = $k;
+        foreach ($keys as $i => $k) {
+            if (in_array($k, $order, true)) {
+                continue;
             }
+            $insertAt = count($order);
+            for ($j = $i - 1; $j >= 0; $j--) {
+                $pos = array_search($keys[$j], $order, true);
+                if ($pos !== false) {
+                    $insertAt = $pos + 1;
+                    break;
+                }
+            }
+            if ($j < 0) {
+                $insertAt = 0;
+                for ($n = $i + 1; $n < count($keys); $n++) {
+                    $pos = array_search($keys[$n], $order, true);
+                    if ($pos !== false) {
+                        $insertAt = $pos;
+                        break;
+                    }
+                }
+            }
+            array_splice($order, $insertAt, 0, [$k]);
         }
         return $order;
     }
@@ -183,7 +203,7 @@ class SiteContent
                 ['province' => 'Centre',      'venue' => 'Yaoundé',     'date' => 'May 8–10, 2026'],
             ],
             'menu_order' => [
-                'dashboard', 'product', 'vote', 'point', 'ambassador-point',
+                'dashboard', 'product', 'vote', 'point', 'ambassador-point', 'character-point',
                 'grading-setting', 'coin', 'expense', 'people', 'contestants',
                 'account', 'report', 'site-content', 'gallery-admin', 'announcement', 'setting',
             ],
