@@ -411,9 +411,6 @@
                 </div>
             </div>
             <div class="sab-links">
-                @if(Auth::user()->isAdmin() || !empty($user_index_permission_active))
-                    <a href="{{ route('admin.index') }}"><i class="dripicons-user-group"></i> <span>{{ trans('file.Admin') }}</span></a>
-                @endif
                 <a href="{{ url('/') }}" class="sab-home"><i class="dripicons-home"></i> <span>{{ trans('file.Home') }}</span></a>
                 <a href="#" class="sab-signout" onclick="event.preventDefault(); document.getElementById('sab-logout-form').submit();"><i class="dripicons-export"></i> <span>{{trans('file.logout')}}</span></a>
                 <form id="sab-logout-form" action="{{ route('logout') }}" method="POST" style="display:none">@csrf</form>
