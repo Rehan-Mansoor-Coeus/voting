@@ -48,15 +48,17 @@
         </div>
 
         @if(!empty($grading_disabled))
-            <div class="alert alert-warning">{{ trans('file.Grading is not enabled yet') }} — lists still show below; saving new grades is blocked until grading is enabled in General Settings.</div>
+            <div class="alert alert-warning">{{ trans('file.Grading is not enabled yet') }} — candidates appear here only when grading is enabled in General Settings.</div>
         @endif
 
         @if($count === 0)
             <div class="mg-awaiting__empty">
                 <i class="fa fa-check-circle"></i>
-                <h3>{{ !empty($adminView) ? 'No contestants' : 'All caught up' }}</h3>
+                <h3>{{ !empty($grading_disabled) ? 'Grading is closed' : (!empty($adminView) ? 'No contestants' : 'All caught up') }}</h3>
                 <p>
-                    @if(!empty($adminView))
+                    @if(!empty($grading_disabled))
+                        Enable Available for grading in General Settings to list candidates.
+                    @elseif(!empty($adminView))
                         There are no approved contestants to grade right now.
                     @else
                         You have graded every contestant.

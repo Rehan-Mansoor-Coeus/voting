@@ -58,14 +58,17 @@ class PointController extends Controller
             $candidates = collect();
         } else {
             $judges = User::where('is_deleted', false)->where('role_id', $judge_role_id)->get(['id', 'name']);
-            if ($this->isGradingAvailable()) {
-                $candidates = Employee::publiclyListed()->orderBy('name')->get(['id', 'name']);
-            } else {
-                $candidates = collect();
-            }
+            $candidates = Employee::publiclyListed()->orderBy('name')->get(['id', 'name']);
+        }
+        if (!$this->isGradingAvailable()) {
+            $candidates = collect();
+            $candidate_id = null;
+            $candidate_name = null;
         }
 
-        return view('points.create', compact('judges','candidates', 'candidate_id', 'candidate_name', 'judge_role_id'));
+        $grading_disabled = !$this->isGradingAvailable();
+
+        return view('points.create', compact('judges','candidates', 'candidate_id', 'candidate_name', 'judge_role_id', 'grading_disabled'));
     }
 
     public function store(StorePointRequest $request)
@@ -105,6 +108,10 @@ class PointController extends Controller
 
     public function update(StorePointRequest $request, $id)
     {
+        if (!$this->isGradingAvailable()) {
+            return back()->with('not_permitted', trans('file.Grading is not enabled yet'));
+        }
+
         $data = $request->validated();
         foreach (['depth', 'accuracy', 'interpretation', 'song_choice', 'overall_presentation'] as $field) {
             if (array_key_exists($field, $data)) {
@@ -154,9 +161,10 @@ class PointController extends Controller
 
         // Example: contestants the judge has already rated
 
-        if ($this->isGradingAvailable() == false) {
+        if (!$this->isGradingAvailable()) {
             return response()->json([]);
         }
+
         $ratedContestants = Point::where('judge_id', $judgeId)
             ->pluck('candidate_id')
             ->toArray();
@@ -182,6 +190,14 @@ class PointController extends Controller
         $isJudge = $judge_role_id && $user_role === $judge_role_id;
         $adminView = !$isJudge;
         $grading_disabled = !$this->isGradingAvailable();
+
+        if ($grading_disabled) {
+            return view('points.awaiting_candidates', [
+                'awaiting_candidates' => collect(),
+                'adminView' => $adminView,
+                'grading_disabled' => true,
+            ]);
+        }
 
         $query = Employee::publiclyListed()
             ->orderBy('name')

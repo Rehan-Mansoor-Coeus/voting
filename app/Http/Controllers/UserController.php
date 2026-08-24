@@ -51,6 +51,22 @@ class UserController extends Controller
             return redirect()->back()->with('not_permitted', 'Sorry! You are not allowed to access this module');
     }
 
+    public function character()
+    {
+        $role = Role::find(Auth::user()->role_id);
+        if ($role && $role->hasPermissionTo('users-index')) {
+            $all_permission = Role::findByName($role->name)->permissions->pluck('name')->all();
+            $characterRole = Role::whereRaw('LOWER(name) = ?', ['character'])->first();
+            $lims_user_list = $characterRole
+                ? User::where('is_deleted', false)->where('role_id', $characterRole->id)->get()
+                : collect();
+
+            return view('user.character', compact('lims_user_list', 'all_permission'));
+        }
+
+        return redirect()->back()->with('not_permitted', 'Sorry! You are not allowed to access this module');
+    }
+
     public function voter()
     {
         $role = Role::find(Auth::user()->role_id);

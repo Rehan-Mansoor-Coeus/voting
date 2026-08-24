@@ -295,6 +295,7 @@
                                     <li id="admin-menu"><a href="{{route('admin.index')}}">{{trans('file.Admin')}}</a></li>
                                     <li id="judge-menu"><a href="{{route('judge.index')}}">{{trans('file.Judges')}}</a></li>
                                     <li id="ambassador-menu"><a href="{{route('ambassador.index')}}">{{trans('file.Ambassadors')}}</a></li>
+                                    <li id="character-menu"><a href="{{route('character.index')}}">{{trans('file.Character')}}</a></li>
                                     <li id="voter-menu"><a href="{{route('voter.index')}}">{{trans('file.Voters')}}</a></li>
                                 @endif
                         </ul>

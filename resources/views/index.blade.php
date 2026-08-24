@@ -88,7 +88,9 @@
             ];
         });
         $gradedByMe = (int) ($graderStats['graded'] ?? 0);
-        $pendingGrading = (int) ($graderStats['pending'] ?? 0);
+        $pendingGrading = \App\Helpers\VoteSettings::gradingEnabled()
+            ? (int) ($graderStats['pending'] ?? 0)
+            : 0;
     }
 @endphp
 

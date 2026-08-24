@@ -57,19 +57,23 @@ class CharacterPointController extends Controller
             $candidates = collect();
         } else {
             $characters = User::where('is_deleted', false)->where('role_id', $character_role_id)->get(['id', 'name']);
-            if ($this->isGradingAvailable()) {
-                $candidates = Employee::publiclyListed()->orderBy('name')->get(['id', 'name']);
-            } else {
-                $candidates = collect();
-            }
+            $candidates = Employee::publiclyListed()->orderBy('name')->get(['id', 'name']);
         }
+        if (!$this->isGradingAvailable()) {
+            $candidates = collect();
+            $candidate_id = null;
+            $candidate_name = null;
+        }
+
+        $grading_disabled = !$this->isGradingAvailable();
 
         return view('character_points.create', compact(
             'characters',
             'candidates',
             'candidate_id',
             'candidate_name',
-            'character_role_id'
+            'character_role_id',
+            'grading_disabled'
         ));
     }
 
@@ -111,6 +115,10 @@ class CharacterPointController extends Controller
 
     public function update(StoreCharacterPointRequest $request, $id)
     {
+        if (!$this->isGradingAvailable()) {
+            return back()->with('not_permitted', trans('file.Grading is not enabled yet'));
+        }
+
         $data = $request->validated();
         foreach (['punctuality', 'respect_instructions', 'teamwork', 'tidiness', 'initiative_leadership'] as $field) {
             if (array_key_exists($field, $data)) {
@@ -152,9 +160,10 @@ class CharacterPointController extends Controller
 
     public function getRatedContestants($characterId)
     {
-        if ($this->isGradingAvailable() == false) {
+        if (!$this->isGradingAvailable()) {
             return response()->json([]);
         }
+
         $ratedContestants = CharacterPoint::where('character_id', $characterId)
             ->pluck('candidate_id')
             ->toArray();
@@ -177,6 +186,14 @@ class CharacterPointController extends Controller
         $isCharacter = $character_role_id && (int) Auth::user()->role_id === $character_role_id;
         $adminView = !$isCharacter;
         $grading_disabled = !$this->isGradingAvailable();
+
+        if ($grading_disabled) {
+            return view('character_points.awaiting_candidates', [
+                'awaiting_candidates' => collect(),
+                'adminView' => $adminView,
+                'grading_disabled' => true,
+            ]);
+        }
 
         $query = Employee::publiclyListed()
             ->orderBy('name')

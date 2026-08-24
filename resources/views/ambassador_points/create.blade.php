@@ -16,6 +16,9 @@
 
         <div class="card mg-grade-page__card">
             <div class="card-body">
+                @if(!empty($grading_disabled))
+                    <div class="alert alert-warning">{{ trans('file.Grading is not enabled yet') }} — no candidates are listed until grading is enabled in General Settings.</div>
+                @endif
                 @if ($errors->any())
                     <div class="alert alert-danger alert-validation" role="alert">
                         <strong>Could not save.</strong>
@@ -58,7 +61,18 @@
 }
 .mg-grade-page__card {
     border: 0; border-radius: 18px; box-shadow: 0 10px 28px rgba(15,23,42,.06);
-    overflow: hidden;
+    overflow: visible;
+}
+.mg-grade__field .bootstrap-select { width: 100% !important; }
+.mg-grade__field .bootstrap-select > .dropdown-toggle {
+    height: 44px; border: 1px solid #cbd5e1; border-radius: 12px;
+    background: #fff !important; color: #0a2350 !important;
+    box-shadow: none; display: flex; align-items: center; padding: 8px 14px;
+    font-weight: 600;
+}
+.mg-grade__field .bootstrap-select > .dropdown-toggle:focus,
+.mg-grade__field .bootstrap-select > .dropdown-toggle:hover {
+    background: #fff !important; color: #0a2350 !important; border-color: #0a2350;
 }
 .mg-grade-page__card .card-body { padding: 18px; }
 @media (max-width: 767.98px) {
@@ -80,5 +94,19 @@
     $("ul#ambassador-point").siblings('a').attr('aria-expanded','true');
     $("ul#ambassador-point").addClass("show");
     $("ul#ambassador-point #ambassador-point-menu-create").addClass("active");
+
+    $(function () {
+        ['#ambassador_id', '#candidate_id'].forEach(function (sel) {
+            var $el = $(sel);
+            if (!$el.length || !$.fn.selectpicker) return;
+            try { $el.selectpicker('destroy'); } catch (e) {}
+            $el.selectpicker({
+                liveSearch: true,
+                style: 'btn btn-light',
+                width: '100%',
+                container: 'body'
+            });
+        });
+    });
 </script>
 @endsection

@@ -12,10 +12,17 @@
             if ($id == 1 || $name === 'admin') {
                 return trans('file.Admin');
             }
+            if ($name === 'character') {
+                return trans('file.Character');
+            }
             return ucfirst($role->name ?? $name);
         }
     }
 @endphp
 @foreach($lims_role_list as $role)
-    <option value="{{ $role->id }}">{{ roleDisplayLabel($role) }}</option>
+    @php
+        $roleName = strtolower((string) ($role->name ?? ''));
+        $selectedRole = strtolower((string) request('role', ''));
+    @endphp
+    <option value="{{ $role->id }}" {{ $selectedRole !== '' && $selectedRole === $roleName ? 'selected' : '' }}>{{ roleDisplayLabel($role) }}</option>
 @endforeach

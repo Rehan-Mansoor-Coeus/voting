@@ -62,6 +62,11 @@ class AmbassadorPointController extends Controller
             $ambassadors = User::where('is_deleted', false)->where('role_id', $ambassador_role_id)->get(['id', 'name']);
             $candidates = Employee::publiclyListed()->orderBy('name')->get(['id', 'name']);
         }
+        if (!$this->isGradingAvailable()) {
+            $candidates = collect();
+            $candidate_id = null;
+            $candidate_name = null;
+        }
         $grading_disabled = !$this->isGradingAvailable();
 
         return view('ambassador_points.create', compact(
@@ -123,6 +128,10 @@ class AmbassadorPointController extends Controller
 
     public function update($id, Request $request)
     {
+        if (!$this->isGradingAvailable()) {
+            return back()->with('not_permitted', trans('file.Grading is not enabled yet'));
+        }
+
         $request->validate([
             'points' => 'required|numeric|min:0.01|max:5',
         ], [
@@ -171,6 +180,14 @@ class AmbassadorPointController extends Controller
         $isAmbassador = $ambassador_role_id && $user_role === $ambassador_role_id;
         $adminView = !$isAmbassador;
         $grading_disabled = !$this->isGradingAvailable();
+
+        if ($grading_disabled) {
+            return view('ambassador_points.awaiting_candidates', [
+                'awaiting_candidates' => collect(),
+                'adminView' => $adminView,
+                'grading_disabled' => true,
+            ]);
+        }
 
         // Ambassadors: only contestants they have not graded yet (shrinks as they grade).
         // Admins/staff: all approved contestants so they can open any card to grade.
