@@ -70,7 +70,7 @@ class LoginController extends Controller
 
         $role = $this->roleName($user);
 
-        return in_array($role, ['ambassador', 'judge'], true);
+        return in_array($role, ['ambassador', 'judge', 'character'], true);
     }
 
     protected function redirectAfterLogin($user)
@@ -85,6 +85,9 @@ class LoginController extends Controller
         }
         if ($role === 'ambassador') {
             return redirect()->route('ambassador_points.awaiting_candidates');
+        }
+        if ($role === 'character') {
+            return redirect()->route('character_points.awaiting_candidates');
         }
 
         return redirect('/admin');

@@ -241,7 +241,7 @@ class UserController extends Controller
             ?: optional(\DB::table('roles')->find(Auth::user()->role_id))->name
             ?: ''
         ));
-        if (in_array($roleName, ['judge', 'ambassador'], true)) {
+        if (in_array($roleName, ['judge', 'ambassador', 'character'], true)) {
             unset($input['company_name']);
         }
         $lims_user_data->update($input);
@@ -321,7 +321,7 @@ class UserController extends Controller
         $roles = Roles::where('is_active', true)
             ->where(function ($query) {
                 $query->whereIn('id', [1, 2, 3])
-                    ->orWhereIn('name', ['judge', 'ambassador', 'admin', 'contestant', 'musician', 'voter']);
+                    ->orWhereIn('name', ['judge', 'ambassador', 'character', 'admin', 'contestant', 'musician', 'voter']);
             })
             ->orderBy('id')
             ->get()

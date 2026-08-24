@@ -53,6 +53,17 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
+                                        <label>{{trans('file.Character Percentage')}} *</label>
+                                        <input type="number" name="character_percentage" class="form-control" value="@if($lims_general_setting_data){{ $lims_general_setting_data->character_percentage ?? 10 }}@endif"/>
+                                    </div>
+                                    @if($errors->has('character_percentage'))
+                                        <span>
+                                       <strong>{{ $errors->first('character_percentage') }}</strong>
+                                    </span>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
                                         <label>{{trans('file.Number of Elimination')}} *</label>
                                         <input type="number" name="number_of_elimination" class="form-control" value="@if($lims_general_setting_data){{$lims_general_setting_data->number_of_elimination}}@endif"/>
                                     </div>

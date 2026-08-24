@@ -453,6 +453,58 @@
                                     </td>
                                 </tr>
 
+                                <tr>
+                                    <td>{{trans('file.Character Points')}}</td>
+                                    <td class="text-center">
+                                        <div class="icheckbox_square-blue checked" aria-checked="false" aria-disabled="false">
+                                            <div class="checkbox">
+                                                @if(in_array("character_point_index", $all_permission))
+                                                    <input type="checkbox" value="1" id="character_point_index" name="character_point_index" checked>
+                                                @else
+                                                    <input type="checkbox" value="1" id="character_point_index" name="character_point_index">
+                                                @endif
+                                                <label for="character_point_index"></label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="icheckbox_square-blue checked" aria-checked="false" aria-disabled="false">
+                                            <div class="checkbox">
+                                                @if(in_array("character_point_add", $all_permission))
+                                                    <input type="checkbox" value="1" id="character_point_add" name="character_point_add" checked>
+                                                @else
+                                                    <input type="checkbox" value="1" id="character_point_add" name="character_point_add">
+                                                @endif
+                                                <label for="character_point_add"></label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="icheckbox_square-blue checked" aria-checked="false" aria-disabled="false">
+                                            <div class="checkbox">
+                                                @if(in_array("character_point_edit", $all_permission))
+                                                    <input type="checkbox" value="1" id="character_point_edit" name="character_point_edit" checked>
+                                                @else
+                                                    <input type="checkbox" value="1" id="character_point_edit" name="character_point_edit">
+                                                @endif
+                                                <label for="character_point_edit"></label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="icheckbox_square-blue" aria-checked="false" aria-disabled="false">
+                                            <div class="checkbox">
+                                                @if(in_array("character_point_delete", $all_permission))
+                                                    <input type="checkbox" value="1" id="character_point_delete" name="character_point_delete" checked>
+                                                @else
+                                                    <input type="checkbox" value="1" id="character_point_delete" name="character_point_delete">
+                                                @endif
+                                                <label for="character_point_delete"></label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+
 						        <tr>
 						            <td>{{trans('file.Accounting')}}</td>
 						            <td class="report-permissions" colspan="5">

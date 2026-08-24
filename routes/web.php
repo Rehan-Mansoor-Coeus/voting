@@ -411,6 +411,11 @@ Route::group(['middleware' => ['auth', 'active', 'checkOtp']], function() {
     Route::get('ambassador_points/create/{candidate_id?}', 'AmbassadorPointController@create')->name('ambassador_points.create');
     Route::post('ambassador_points/deletebyselection', 'AmbassadorPointController@deleteBySelection');
     Route::resource('ambassador_points', 'AmbassadorPointController');
+    Route::get('character_points/awaiting_candidates', 'CharacterPointController@awaitingCandidates')->name('character_points.awaiting_candidates');
+    Route::get('character_points/create/{candidate_id?}', 'CharacterPointController@create')->name('character_points.create');
+    Route::post('character_points/deletebyselection', 'CharacterPointController@deleteBySelection');
+    Route::get('character_points/{characterId}/rated', 'CharacterPointController@getRatedContestants')->name('character_points.rated');
+    Route::resource('character_points', 'CharacterPointController');
 
 
 });

@@ -8,6 +8,7 @@ use App\Category;
 use App\Employee;
 use App\GeneralSetting;
 use App\AmbassadorPoint;
+use App\CharacterPoint;
 use App\Judge;
 use App\Point;
 use App\Ticket;
@@ -122,9 +123,12 @@ class ReportController extends Controller
         $ambassadors_percentage = $general_setting->ambassador_percentage;
         $vote_percentage = $general_setting->vote_percentage;
 
+        $character_percentage = (int) ($general_setting->character_percentage ?? 0);
+
         $contestants = $this->buildContestantRankingScores(
             $vote_percentage,
-            $judges_percentage
+            $judges_percentage,
+            $character_percentage
         );
 
         $number_of_elimination = max(0, (int) $general_setting->number_of_elimination);
@@ -134,7 +138,8 @@ class ReportController extends Controller
             'number_of_elimination',
             'vote_percentage',
             'judges_percentage',
-            'ambassadors_percentage'
+            'ambassadors_percentage',
+            'character_percentage'
         ));
     }
 
@@ -142,7 +147,7 @@ class ReportController extends Controller
      * Build ranked contestant rows. Scoring math is unchanged; exposes score_votes /
      * score_points for display as /vote% and /judge%.
      */
-    protected function buildContestantRankingScores($vote_percentage, $judges_percentage)
+    protected function buildContestantRankingScores($vote_percentage, $judges_percentage, $character_percentage = 0)
     {
         $maxVotes = DB::table('votes')
             ->where('status', 1)
@@ -154,31 +159,62 @@ class ReportController extends Controller
 
         $judges_count = Judge::where('is_active', true)->count();
 
-        return DB::table('employees')->where('is_active', true)->where('is_approve', true)
+        $character_count = 0;
+        $hasCharacterTable = \Schema::hasTable('character_points');
+        if ($hasCharacterTable) {
+            $characterRole = Role::whereRaw('LOWER(name) = ?', ['character'])->first();
+            if ($characterRole) {
+                $character_count = User::where('role_id', $characterRole->id)
+                    ->where('is_deleted', false)
+                    ->count();
+            }
+        }
+
+        $query = DB::table('employees')->where('is_active', true)->where('is_approve', true)
             ->leftJoin('votes', function ($join) {
                 $join->on('votes.musician_id', '=', 'employees.id')
                     ->where('votes.status', 1);
             })
             ->leftJoin(DB::raw('(SELECT candidate_id, SUM(total) as total_points FROM points GROUP BY candidate_id) as p'), 'employees.id', '=', 'p.candidate_id')
-            ->leftJoin(DB::raw('(SELECT candidate_id, SUM(points) as total_ambassador_points FROM ambassador_points GROUP BY candidate_id) as ap'), 'employees.id', '=', 'ap.candidate_id')
-            ->select(
-                'employees.id',
-                'employees.name',
-                DB::raw('COALESCE(p.total_points, 0) as total_points'),
-                DB::raw('COALESCE(ap.total_ambassador_points, 0) as total_ambassador_points'),
-                DB::raw('SUM(votes.vote) as total_votes')
-            )
-            ->groupBy('employees.id', 'employees.name', 'p.total_points', 'ap.total_ambassador_points')
+            ->leftJoin(DB::raw('(SELECT candidate_id, SUM(points) as total_ambassador_points FROM ambassador_points GROUP BY candidate_id) as ap'), 'employees.id', '=', 'ap.candidate_id');
+
+        if ($hasCharacterTable) {
+            $query->leftJoin(DB::raw('(SELECT candidate_id, SUM(total) as total_character_points FROM character_points GROUP BY candidate_id) as cp'), 'employees.id', '=', 'cp.candidate_id');
+        }
+
+        $select = [
+            'employees.id',
+            'employees.name',
+            DB::raw('COALESCE(p.total_points, 0) as total_points'),
+            DB::raw('COALESCE(ap.total_ambassador_points, 0) as total_ambassador_points'),
+            DB::raw('SUM(votes.vote) as total_votes'),
+        ];
+        $groupBy = ['employees.id', 'employees.name', 'p.total_points', 'ap.total_ambassador_points'];
+        if ($hasCharacterTable) {
+            $select[] = DB::raw('COALESCE(cp.total_character_points, 0) as total_character_points');
+            $groupBy[] = 'cp.total_character_points';
+        } else {
+            $select[] = DB::raw('0 as total_character_points');
+        }
+
+        return $query
+            ->select($select)
+            ->groupBy($groupBy)
             ->get()
-            ->map(function ($row) use ($maxVotes, $judges_count, $judges_percentage, $vote_percentage) {
+            ->map(function ($row) use ($maxVotes, $judges_count, $judges_percentage, $vote_percentage, $character_count, $character_percentage) {
                 $score_points = ($row->total_points / $judges_count * $judges_percentage / 100);
                 $score_ambassador = $row->total_ambassador_points;
                 $score_votes = $maxVotes > 0 ? (($row->total_votes / $maxVotes) * $vote_percentage) : 0;
+                $score_character = ($character_count > 0)
+                    ? ($row->total_character_points / $character_count * $character_percentage / 100)
+                    : 0;
 
                 $row->score_points = $score_points;
                 $row->score_ambassador = $score_ambassador;
+                $row->score_character = $score_character;
+                $row->total_character_points = $row->total_character_points ?? 0;
                 $row->score_votes = $score_votes;
-                $row->final_score = $score_points + $score_ambassador + $score_votes;
+                $row->final_score = $score_points + $score_ambassador + $score_character + $score_votes;
 
                 return $row;
             })
@@ -201,8 +237,17 @@ class ReportController extends Controller
             ->orderByDesc('points')
             ->get();
 
+        $characterScores = collect();
+        if (\Schema::hasTable('character_points')) {
+            $characterScores = CharacterPoint::with('character')
+                ->where('candidate_id', $contestant->id)
+                ->orderByDesc('total')
+                ->get();
+        }
+
         $judgeTotal = (float) $judgeScores->sum('total');
         $ambassadorTotal = (float) $ambassadorScores->sum('points');
+        $characterTotal = (float) $characterScores->sum('total');
         $votesTotal = (int) \DB::table('votes')
             ->where('status', 1)
             ->where('musician_id', $contestant->id)
@@ -212,8 +257,10 @@ class ReportController extends Controller
             'contestant',
             'judgeScores',
             'ambassadorScores',
+            'characterScores',
             'judgeTotal',
             'ambassadorTotal',
+            'characterTotal',
             'votesTotal'
         ));
     }
@@ -224,9 +271,10 @@ class ReportController extends Controller
         $judges_percentage = $general_setting->judge_percentage;
         $ambassadors_percentage = $general_setting->ambassador_percentage;
         $vote_percentage = $general_setting->vote_percentage;
+        $character_percentage = (int) ($general_setting->character_percentage ?? 0);
         $number_of_elimination = max(0, (int) $general_setting->number_of_elimination);
 
-        $contestants = $this->buildContestantRankingScores($vote_percentage, $judges_percentage);
+        $contestants = $this->buildContestantRankingScores($vote_percentage, $judges_percentage, $character_percentage);
 
         $total = $contestants->count();
         $elimN = min($number_of_elimination, $total);
@@ -237,7 +285,8 @@ class ReportController extends Controller
             'number_of_elimination',
             'vote_percentage',
             'judges_percentage',
-            'ambassadors_percentage'
+            'ambassadors_percentage',
+            'character_percentage'
         ));
     }
 
@@ -247,9 +296,10 @@ class ReportController extends Controller
         $judges_percentage = $general_setting->judge_percentage;
         $ambassadors_percentage = $general_setting->ambassador_percentage;
         $vote_percentage = $general_setting->vote_percentage;
+        $character_percentage = (int) ($general_setting->character_percentage ?? 0);
         $number_of_elimination = max(0, (int) $general_setting->number_of_elimination);
 
-        $contestants = $this->buildContestantRankingScores($vote_percentage, $judges_percentage);
+        $contestants = $this->buildContestantRankingScores($vote_percentage, $judges_percentage, $character_percentage);
 
         $total = $contestants->count();
         $elimN = min($number_of_elimination, $total);
@@ -269,6 +319,7 @@ class ReportController extends Controller
             'vote_percentage',
             'judges_percentage',
             'ambassadors_percentage',
+            'character_percentage',
             'all_permission'
         ));
     }
@@ -278,8 +329,9 @@ class ReportController extends Controller
         $general_setting = GeneralSetting::latest()->first();
         $judges_percentage = $general_setting->judge_percentage;
         $vote_percentage = $general_setting->vote_percentage;
+        $character_percentage = (int) ($general_setting->character_percentage ?? 0);
 
-        $contestants = $this->buildContestantRankingScores($vote_percentage, $judges_percentage);
+        $contestants = $this->buildContestantRankingScores($vote_percentage, $judges_percentage, $character_percentage);
 
         $contestants = $contestants->slice(-$general_setting->number_of_elimination);
         Employee::where('id', '>', 0)->update(['is_eliminate' => false]);

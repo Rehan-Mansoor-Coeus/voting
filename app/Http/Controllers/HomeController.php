@@ -1826,6 +1826,9 @@ class HomeController extends Controller
             if ($role === 'ambassador') {
                 return redirect()->route('ambassador_points.awaiting_candidates', [], 303);
             }
+            if ($role === 'character') {
+                return redirect()->route('character_points.awaiting_candidates', [], 303);
+            }
 
             return redirect('/admin', 303);
         } else {

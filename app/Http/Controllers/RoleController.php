@@ -287,6 +287,42 @@ class RoleController extends Controller
         else
             $role->revokePermissionTo('ambassador_point_delete');
 
+        if($request->has('character_point_index')){
+            $permission = Permission::firstOrCreate(['name' => 'character_point_index']);
+            if(!$role->hasPermissionTo('character_point_index')){
+                $role->givePermissionTo($permission);
+            }
+        }
+        else
+            $role->revokePermissionTo('character_point_index');
+
+        if($request->has('character_point_add')){
+            $permission = Permission::firstOrCreate(['name' => 'character_point_add']);
+            if(!$role->hasPermissionTo('character_point_add')){
+                $role->givePermissionTo($permission);
+            }
+        }
+        else
+            $role->revokePermissionTo('character_point_add');
+
+        if($request->has('character_point_edit')){
+            $permission = Permission::firstOrCreate(['name' => 'character_point_edit']);
+            if(!$role->hasPermissionTo('character_point_edit')){
+                $role->givePermissionTo($permission);
+            }
+        }
+        else
+            $role->revokePermissionTo('character_point_edit');
+
+        if($request->has('character_point_delete')){
+            $permission = Permission::firstOrCreate(['name' => 'character_point_delete']);
+            if(!$role->hasPermissionTo('character_point_delete')){
+                $role->givePermissionTo($permission);
+            }
+        }
+        else
+            $role->revokePermissionTo('character_point_delete');
+
 
         if($request->has('contestant_ranking')){
             $permission = Permission::firstOrCreate(['name' => 'contestant_ranking']);

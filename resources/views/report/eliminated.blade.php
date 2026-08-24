@@ -82,6 +82,7 @@
                 <th>{{trans('file.Votes')}} (/{{ $votePct }})</th>
                 <th>{{trans('file.Points')}} (/{{ $judgePct }})</th>
                 <th>{{trans('file.Ambassador Points')}}</th>
+                <th>{{trans('file.Character Points')}} (/{{ (int) ($character_percentage ?? 10) }})</th>
                 <th>{{trans('file.Total')}}</th>
                 <th>{{trans('file.Position')}}</th>
                 <th>Status</th>
@@ -107,6 +108,9 @@
                         {{ number_format((float) ($employee->score_points ?? 0), 2) }}
                     </td>
                     <td>{{ number_format((float) $employee->total_ambassador_points, 2) }}</td>
+                    <td data-export="{{ number_format((float) ($employee->score_character ?? 0), 2) }}">
+                        {{ number_format((float) ($employee->score_character ?? 0), 2) }}
+                    </td>
                     <td class="mg-total">{{ number_format((float) $employee->final_score, 2) }}</td>
                     <td class="mg-pos"><span class="badge">{{ $key + 1 }}</span></td>
                     <td><span class="mg-status-pill">Elimination</span></td>

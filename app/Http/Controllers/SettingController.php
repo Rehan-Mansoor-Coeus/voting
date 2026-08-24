@@ -90,6 +90,9 @@ class SettingController extends Controller
         if ($role === 'judge') {
             return redirect()->to(route('points.awaiting_candidates') . '#module-help');
         }
+        if ($role === 'character') {
+            return redirect()->to(route('character_points.awaiting_candidates') . '#module-help');
+        }
 
         return view('setting.help');
     }
@@ -129,7 +132,7 @@ class SettingController extends Controller
             ?: optional(\DB::table('roles')->find(auth()->user()->role_id))->name
             ?: ''
         ));
-        if (!in_array($roleName, ['judge', 'ambassador'], true)) {
+        if (!in_array($roleName, ['judge', 'ambassador', 'character'], true)) {
             $general_setting->site_title = $data['site_title'];
         }
         $general_setting->currency = $data['currency'];
@@ -236,6 +239,9 @@ class SettingController extends Controller
         $general_setting->vote_percentage = $request->vote_percentage;
         $general_setting->judge_percentage = $request->judge_percentage;
         $general_setting->ambassador_percentage = $request->ambassador_percentage;
+        if (\Schema::hasColumn('general_settings', 'character_percentage')) {
+            $general_setting->character_percentage = $request->character_percentage;
+        }
         $general_setting->number_of_elimination = $request->number_of_elimination;
 
         $general_setting->save();

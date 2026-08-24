@@ -24,9 +24,9 @@ return [
     | MGT label after deploys). Cache-bust query strings use this value too.
     */
 
-    'version' => '3.7.7',
+    'version' => '3.7.8',
 
-    'version_label' => 'MGT V.3.7.7',
+    'version_label' => 'MGT V.3.7.8',
 
     /*
     |--------------------------------------------------------------------------

@@ -52,6 +52,7 @@
                     <th>{{trans('file.Votes')}} (/{{ (int) ($vote_percentage ?? 10) }})</th>
                     <th>{{trans('file.Points')}} (/{{ (int) ($judges_percentage ?? 60) }})</th>
                     <th>{{trans('file.Ambassador Points')}}</th>
+                    <th>{{trans('file.Character Points')}} (/{{ (int) ($character_percentage ?? 10) }})</th>
                     <th>{{trans('file.Total')}}</th>
                     <th>{{trans('file.Position')}}</th>
                     <th class="not-exported">Status</th>
@@ -86,6 +87,9 @@
                             {{ number_format((float) ($employee->score_points ?? 0), 2) }}
                         </td>
                         <td>{{ number_format((float) $employee->total_ambassador_points, 2) }}</td>
+                        <td data-export="{{ number_format((float) ($employee->score_character ?? 0), 2) }}">
+                            {{ number_format((float) ($employee->score_character ?? 0), 2) }}
+                        </td>
                         <td class="{{ $isQualified ? 'text-success font-weight-bold' : 'text text-danger' }}">{{ round($employee->final_score, 2) }}</td>
                         <td class="badge badge-info">{{ $key + 1}}</td>
                         <td>
@@ -100,6 +104,7 @@
                 </tbody>
                 <tfoot>
                 <tr>
+                    <th></th>
                     <th></th>
                     <th></th>
                     <th></th>
@@ -189,7 +194,7 @@
                     orientation: 'landscape',
                     pageSize: 'A4',
                     exportOptions: {
-                        columns: [2, 3, 4, 5, 6, 7, 8],
+                        columns: [2, 3, 4, 5, 6, 7, 8, 9],
                         rows: function (idx, data, node) {
                             var selected = rankingTable.rows({ selected: true }).count();
                             if (selected > 0) {

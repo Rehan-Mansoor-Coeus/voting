@@ -54,7 +54,7 @@
                                         ?: optional(\DB::table('roles')->find(Auth::user()->role_id))->name
                                         ?: ''
                                     ));
-                                    $__lockCompany = in_array($__profileRole, ['judge', 'ambassador'], true);
+                                    $__lockCompany = in_array($__profileRole, ['judge', 'ambassador', 'character'], true);
                                 @endphp
                                 <div class="form-group">
                                     <label>{{trans('file.Company Name')}}</label>

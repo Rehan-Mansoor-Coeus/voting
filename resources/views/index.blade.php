@@ -20,7 +20,7 @@
         ?: optional(\DB::table('roles')->find(Auth::user()->role_id))->name
         ?: ''
     ));
-    $isGraderDashboard = in_array($roleNameLower, ['judge', 'ambassador'], true);
+    $isGraderDashboard = in_array($roleNameLower, ['judge', 'ambassador', 'character'], true);
 
     $contestantCounts = \Cache::remember('dash_contestant_counts_v1', 120, function () use ($__safe) {
         return [
@@ -37,10 +37,14 @@
         $uid = (int) Auth::id();
         $awaitingRoute = $roleNameLower === 'ambassador'
             ? route('ambassador_points.awaiting_candidates')
-            : route('points.awaiting_candidates');
+            : ($roleNameLower === 'character'
+                ? route('character_points.awaiting_candidates')
+                : route('points.awaiting_candidates'));
         $listingRoute = $roleNameLower === 'ambassador'
             ? route('ambassador_points.index')
-            : route('points.index');
+            : ($roleNameLower === 'character'
+                ? route('character_points.index')
+                : route('points.index'));
 
         $graderStats = \Cache::remember('grader_dash_stats_' . $roleNameLower . '_' . $uid, 60, function () use ($__safe, $uid, $roleNameLower, $totalContestants) {
             if ($roleNameLower === 'ambassador') {
@@ -51,6 +55,17 @@
                             $q->select('candidate_id')
                                 ->from('ambassador_points')
                                 ->where('ambassador_id', $uid);
+                        })
+                        ->count();
+                });
+            } elseif ($roleNameLower === 'character') {
+                $graded = (int) $__safe(function () use ($uid) {
+                    return \App\Employee::where('is_active', true)
+                        ->where('is_approve', true)
+                        ->whereIn('id', function ($q) use ($uid) {
+                            $q->select('candidate_id')
+                                ->from('character_points')
+                                ->where('character_id', $uid);
                         })
                         ->count();
                 });
@@ -78,12 +93,12 @@
 @endphp
 
 @if($isGraderDashboard)
-{{-- Judge / Ambassador: grading-only dashboard (no voting stats) --}}
+{{-- Judge / Ambassador / Character: grading-only dashboard (no voting stats) --}}
 <div class="row">
   <div class="container-fluid">
     <div class="ms-dash-head">
       <h2>{{trans('file.welcome')}}, {{ ucfirst(Auth::user()->name) }}</h2>
-      <p>{{ \Carbon\Carbon::now()->format('l, F j, Y') }} — {{ $roleNameLower === 'ambassador' ? 'Ambassador' : 'Judge' }} grading overview</p>
+      <p>{{ \Carbon\Carbon::now()->format('l, F j, Y') }} — {{ ucfirst($roleNameLower) }} grading overview</p>
     </div>
 
     <div class="ms-stat-grid mg-grader-stats">

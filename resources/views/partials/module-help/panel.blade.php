@@ -15,7 +15,7 @@
                         ?: ''
                     ));
                 @endphp
-                @if(!in_array($__helpRole, ['judge', 'ambassador'], true))
+                @if(!in_array($__helpRole, ['judge', 'ambassador', 'character'], true))
                 <a href="{{ route('setting.help') }}" class="btn btn-sm btn-outline-primary mr-2">{{ trans('file.User Guide') }}</a>
                 @endif
                 <button type="button" class="btn btn-sm btn-light" id="ms-module-help-close">{{ trans('file.Close') }}</button>

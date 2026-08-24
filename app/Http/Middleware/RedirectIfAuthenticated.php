@@ -49,6 +49,6 @@ class RedirectIfAuthenticated
             ?: ''
         ));
 
-        return in_array($role, ['ambassador', 'judge'], true);
+        return in_array($role, ['ambassador', 'judge', 'character'], true);
     }
 }

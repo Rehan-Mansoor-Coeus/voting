@@ -20,7 +20,7 @@
                 <div>
                     <p class="mg-awaiting__eyebrow">Contestant Grading</p>
                     <h1 class="mg-awaiting__title">{{ $contestant->name }}</h1>
-                    <p class="mg-awaiting__sub">Judge and Ambassador scores for this contestant.</p>
+                    <p class="mg-awaiting__sub">Judge, Ambassador, and Character scores for this contestant.</p>
                 </div>
             </div>
             <a href="{{ route('report.contestant.ranking') }}" class="mg-awaiting__help-link mg-awaiting__help-link--ghost" style="align-self:center;">
@@ -36,6 +36,10 @@
             <div class="mg-detail-stat" style="background:#fff;border:1px solid #e7edf5;border-radius:14px;padding:14px;">
                 <div style="font-size:12px;color:#64748b;font-weight:700;text-transform:uppercase;">Ambassador total</div>
                 <div style="font-size:1.6rem;font-weight:800;color:#0a2350;">{{ rtrim(rtrim(number_format($ambassadorTotal, 2, '.', ''), '0'), '.') }}</div>
+            </div>
+            <div class="mg-detail-stat" style="background:#fff;border:1px solid #e7edf5;border-radius:14px;padding:14px;">
+                <div style="font-size:12px;color:#64748b;font-weight:700;text-transform:uppercase;">Character total</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#0a2350;">{{ rtrim(rtrim(number_format($characterTotal ?? 0, 2, '.', ''), '0'), '.') }}</div>
             </div>
             <div class="mg-detail-stat" style="background:#fff;border:1px solid #e7edf5;border-radius:14px;padding:14px;">
                 <div style="font-size:12px;color:#64748b;font-weight:700;text-transform:uppercase;">Votes</div>
@@ -106,6 +110,42 @@
                                                 <td><strong>{{ rtrim(rtrim(number_format((float) $row->points, 2, '.', ''), '0'), '.') }}</strong> / 5</td>
                                                 <td class="text-right">
                                                     <a href="{{ route('ambassador_points.edit', $row->id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12 mb-3">
+                <div class="card" style="border:0;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.06);">
+                    <div class="card-header" style="background:linear-gradient(135deg,#0a2350,#16a34a);color:#fff;border:0;border-radius:16px 16px 0 0;">
+                        <strong>{{ trans('file.Character') }}</strong>
+                        <span class="badge badge-light ml-2">{{ ($characterScores ?? collect())->count() }}</span>
+                    </div>
+                    <div class="card-body p-0">
+                        @if(($characterScores ?? collect())->isEmpty())
+                            <p class="text-muted p-3 mb-0">No character grades yet.</p>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ trans('file.Character') }}</th>
+                                            <th>Total</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($characterScores as $row)
+                                            <tr>
+                                                <td>{{ optional($row->character)->name ?? '—' }}</td>
+                                                <td><strong>{{ rtrim(rtrim(number_format((float) $row->total, 2, '.', ''), '0'), '.') }}</strong> / 100</td>
+                                                <td class="text-right">
+                                                    <a href="{{ route('character_points.show', $row->id) }}" class="btn btn-sm btn-outline-primary">View</a>
                                                 </td>
                                             </tr>
                                         @endforeach

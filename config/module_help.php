@@ -115,6 +115,32 @@ return [
         'show_candidates' => true,
     ],
 
+    'character-point' => [
+        'title' => 'Character Grading',
+        'intro' => 'How Character graders log in and grade contestants on mulemagc.com.',
+        'steps' => [
+            'Open the platform using the URL <strong>www.mulemagc.com</strong>.',
+            'Click on <strong>Login</strong> (gold button in the header).',
+            'Enter your username and password.',
+            'Click on <strong>Login</strong>.',
+            'When the OTP screen displays, enter the OTP sent to your phone (WhatsApp).',
+            'Once you are logged in, click on <strong>Character Grading</strong>.',
+            'You will see <strong>3 tabs</strong>: Awaiting Grading · Grade Candidate · Grade Listing.',
+            '<strong>1. Awaiting Grading</strong> — contestants you have not graded yet.',
+            '<strong>2. Grade Candidate</strong> — select a candidate and enter criteria scores (max 100).',
+            '<strong>3. Grade Listing</strong> — candidates and their grades.',
+            'Punctuality (20) · Respecting the instructions (30) · Team work (20) · Tidiness (20) · Initiative and leadership (10).',
+            'Use this Help tab anytime to move around the Character portal.',
+        ],
+        'tips' => [
+            'OTP is sent by WhatsApp to the phone number on your account.',
+            'You grade each contestant only once.',
+            'You cannot exceed the Max on any criterion.',
+        ],
+        'shots' => [],
+        'show_candidates' => true,
+    ],
+
     'ambassador-point' => [
         'title' => 'Ambassador Grading',
         'intro' => 'Ambassador guide: login, dashboard, search a contestant, give points, and allocate a grade (max 5).',

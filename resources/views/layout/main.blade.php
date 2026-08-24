@@ -8,8 +8,8 @@
     ));
     // Lite shell: graders always; admin dashboard also skips DataTables/pdfmake/TinyMCE.
     $mgDashLite = request()->is('admin');
-    $mgLiteAssets = in_array($mgBodyRole, ['judge', 'ambassador'], true) || $mgDashLite;
-    $mgSkipCharts = in_array($mgBodyRole, ['judge', 'ambassador'], true);
+    $mgLiteAssets = in_array($mgBodyRole, ['judge', 'ambassador', 'character'], true) || $mgDashLite;
+    $mgSkipCharts = in_array($mgBodyRole, ['judge', 'ambassador', 'character'], true);
     // Dashboard loads Chart.js from the page scripts — skip layout Chart duplicate.
     $mgSkipLayoutCharts = $mgLiteAssets || $mgDashLite;
 @endphp
@@ -162,7 +162,7 @@
                 $add_permission_active = $mgHas('products-add');
                 $halls_permission_active = $mgHas('halls-index');
                 ?>
-                @if(in_array('dashboard', $all_permission) || in_array($mgBodyRole, ['ambassador', 'judge'], true))
+                @if(in_array('dashboard', $all_permission) || in_array($mgBodyRole, ['ambassador', 'judge', 'character'], true))
                     <li data-menu-key="dashboard"><a href="{{ url('/admin') }}"> <i class="dripicons-meter"></i><span>{{ __('file.dashboard') }}</span></a></li>
                 @endif
                     @if($category_permission_active || $index_permission_active )
@@ -217,6 +217,15 @@
                             <li id="ambassador-point-awaiting-list"><a href="{{route('ambassador_points.awaiting_candidates')}}">{{trans('file.Awaiting Candidate')}}</a></li>
                             <li id="ambassador-point-menu-create"><a href="{{route('ambassador_points.create')}}">{{trans('file.Grade Candidate')}}</a></li>
                             <li id="ambassador-point-menu-list"><a href="{{route('ambassador_points.index')}}">{{trans('file.Grade Listing')}}</a></li>
+                        </ul>
+                    </li>
+                @endif
+                @if(in_array('character_point_index', $all_permission))
+                    <li data-menu-key="character-point"><a href="#character-point" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-podcast"></i><span>{{trans('file.Character Points')}}</span></a>
+                        <ul id="character-point" class="collapse list-unstyled ">
+                            <li id="character-point-awaiting-list"><a href="{{route('character_points.awaiting_candidates')}}">{{trans('file.Awaiting Candidate')}}</a></li>
+                            <li id="character-point-menu-create"><a href="{{route('character_points.create')}}">{{trans('file.Grade Candidate')}}</a></li>
+                            <li id="character-point-menu-list"><a href="{{route('character_points.index')}}">{{trans('file.Grade Listing')}}</a></li>
                         </ul>
                     </li>
                 @endif
@@ -379,7 +388,7 @@
                         @if($warehouse_permission_active)
                             <li id="warehouse-menu"><a href="{{route('warehouse.index')}}">{{trans('file.Warehouse')}}</a></li>
                         @endif
-                        @if(!in_array($mgBodyRole, ['judge', 'ambassador'], true))
+                        @if(!in_array($mgBodyRole, ['judge', 'ambassador', 'character'], true))
                         <li id="help-setting-menu"><a href="{{ route('setting.help') }}">{{ trans('file.Help') }}</a></li>
                         @endif
 
@@ -831,6 +840,7 @@
             var cls = document.body.className || '';
             if (cls.indexOf('mg-role-ambassador') !== -1) return 'ambassador-point';
             if (cls.indexOf('mg-role-judge') !== -1) return 'point';
+            if (cls.indexOf('mg-role-character') !== -1) return 'character-point';
             return null;
         }
 

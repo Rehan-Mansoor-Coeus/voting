@@ -14,7 +14,7 @@
         ?: optional(\DB::table('roles')->find(Auth::user()->role_id))->name
         ?: ''
     ));
-    $__lockTitle = in_array($__gsRole, ['judge', 'ambassador'], true);
+    $__lockTitle = in_array($__gsRole, ['judge', 'ambassador', 'character'], true);
 @endphp
 
 <section class="forms">
