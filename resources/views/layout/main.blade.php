@@ -145,6 +145,7 @@
     <div class="side-navbar-wrapper">
         <!-- Sidebar Header    -->
         <!-- Sidebar Navigation Menus-->
+        @include('layout.partials.menu_search')
         <div class="main-menu">
             <ul id="side-main-menu" class="side-menu list-unstyled">
                 <?php
